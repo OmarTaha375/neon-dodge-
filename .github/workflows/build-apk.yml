@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -20,38 +20,22 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android tools
+      - name: Install Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build APK
+      - name: Create Android project
         run: |
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
 
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "NeonDodge"
-          include ':app'
-          EOF
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          echo "dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }" >> settings.gradle
+          echo "rootProject.name = 'NeonDodge'" >> settings.gradle
+          echo "include ':app'" >> settings.gradle
 
-          cat > build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application' version '8.7.3' apply false
-          }
-          EOF
+          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > build.gradle
+
+          mkdir -p app/src/main/java/com/neondodge/game
 
           cat > app/build.gradle <<'EOF'
           plugins {
@@ -72,14 +56,11 @@ jobs:
           }
           EOF
 
-          mkdir -p app/src/main/java/com/neondodge/game
-
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="NEON DODGE"
-                  android:usesCleartextTraffic="true">
+                  android:label="NEON DODGE">
                   <activity
                       android:name=".MainActivity"
                       android:screenOrientation="portrait"
@@ -109,7 +90,6 @@ jobs:
                   WebSettings settings = web.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
-                  web.setBackgroundColor(0xff070b18);
                   setContentView(web);
                   web.loadUrl("file:///android_asset/index.html");
               }
